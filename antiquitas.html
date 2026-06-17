@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANTIQUITAS — Découvertes Archéologiques</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noir:#0D0B08; --or:#C9A84C; --or-clair:#E8C97A;
+  --ivoire:#EDE8DC; --terre:#6B3A1F; --pierre:#6B6560;
+  --pierre-clair:#A8A39D; --fond:#131109;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--noir);color:var(--ivoire);font-family:'Source Serif 4',serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:200;padding:1.1rem 2.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(13,11,8,0.96);border-bottom:1px solid rgba(201,168,76,0.15)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;letter-spacing:0.25em;color:var(--or);text-decoration:none;text-transform:uppercase}
+.nav-logo span{color:var(--ivoire);font-weight:300}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-family:'Space Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--pierre-clair);text-decoration:none;transition:color .3s}
+.nav-links a:hover{color:var(--or)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;text-align:center;padding:6rem 2rem 4rem;background:radial-gradient(ellipse at 50% 60%,rgba(107,58,31,.18) 0%,transparent 70%),var(--noir);overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 79px,rgba(201,168,76,.04) 79px,rgba(201,168,76,.04) 80px),repeating-linear-gradient(90deg,transparent,transparent 79px,rgba(201,168,76,.04) 79px,rgba(201,168,76,.04) 80px);pointer-events:none}
+.hero-eyebrow{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:var(--or);margin-bottom:2rem;display:flex;align-items:center;gap:1rem}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';display:block;width:3rem;height:1px;background:var(--or);opacity:.5}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(3.2rem,8vw,7.5rem);font-weight:300;line-height:.9;color:var(--ivoire);margin-bottom:.3rem}
+.hero h1 em{font-style:italic;color:var(--or);display:block;font-size:.75em}
+.hero-sub{font-style:italic;font-size:1rem;color:var(--pierre-clair);max-width:480px;margin:2rem auto 3rem}
+.hero-ctas{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{padding:.8rem 2.2rem;background:var(--or);color:var(--noir);font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;border:none;cursor:pointer;text-decoration:none;transition:background .25s,transform .2s;display:inline-block}
+.btn-primary:hover{background:var(--or-clair);transform:translateY(-2px)}
+.btn-ghost{padding:.8rem 2.2rem;background:transparent;color:var(--ivoire);font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;border:1px solid rgba(237,232,220,.25);cursor:pointer;text-decoration:none;transition:all .25s;display:inline-block}
+.btn-ghost:hover{border-color:var(--or);color:var(--or)}
+.scroll-hint{position:absolute;bottom:2.5rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.2em;color:var(--pierre);text-transform:uppercase}
+.scroll-hint::after{content:'';display:block;width:1px;height:3rem;background:linear-gradient(to bottom,var(--or),transparent);animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ════════════════════════════════════════════
+   SECTION CONTINENTS
+════════════════════════════════════════════ */
+#continents{padding:0;position:relative;overflow:hidden}
+
+/* Fond animé selon continent actif */
+.continent-bg{
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;
+  pointer-events:none;transition:opacity .8s ease;
+  opacity:0;
+}
+.continent-bg.active{opacity:1}
+
+/* AFRIQUE — soleil écrasant */
+#bg-afrique{
+  background:radial-gradient(ellipse at 50% -10%,#ff9800 0%,#e65100 30%,#4a1000 70%,#0d0b08 100%);
+}
+#bg-afrique::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(255,200,0,.03) 0px,transparent 2px,transparent 20px);
+  animation:heatShimmer 3s ease-in-out infinite alternate;
+}
+@keyframes heatShimmer{0%{opacity:.4;transform:scaleY(1)}100%{opacity:.8;transform:scaleY(1.02)}}
+
+/* EUROPE NORDIQUE — aurore boréale */
+#bg-nordique{
+  background:linear-gradient(180deg,#0a0a1a 0%,#001a0a 30%,#000d05 100%);
+}
+#bg-nordique::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 30%,rgba(0,255,120,.25) 0%,transparent 50%),
+    radial-gradient(ellipse at 70% 20%,rgba(100,0,255,.2) 0%,transparent 45%),
+    radial-gradient(ellipse at 50% 50%,rgba(0,200,255,.15) 0%,transparent 60%);
+  animation:aurora 6s ease-in-out infinite alternate;
+}
+@keyframes aurora{
+  0%{filter:hue-rotate(0deg) blur(20px);opacity:.7}
+  50%{filter:hue-rotate(40deg) blur(25px);opacity:1}
+  100%{filter:hue-rotate(-20deg) blur(15px);opacity:.8}
+}
+
+/* MÉDITERRANÉE (Égypte/Grèce) — désert et mer bleue */
+#bg-mediterranee{
+  background:linear-gradient(180deg,#001a3a 0%,#003366 25%,#c17f3a 60%,#8b4513 80%,#3a1a00 100%);
+}
+#bg-mediterranee::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,220,100,.3) 0%,transparent 40%),
+    radial-gradient(ellipse at 50% 60%,rgba(255,160,50,.15) 0%,transparent 50%);
+  animation:desertGlow 4s ease-in-out infinite alternate;
+}
+@keyframes desertGlow{0%{opacity:.6}100%{opacity:1}}
+
+/* ASIE — brume de cerisiers / brouillard printanier */
+#bg-asie{
+  background:radial-gradient(ellipse at 50% 100%,#1a0a1a 0%,#2d0a20 30%,#0a0a15 70%,#050508 100%);
+}
+#bg-asie::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 30% 60%,rgba(255,150,200,.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 70% 40%,rgba(200,100,255,.1) 0%,transparent 45%),
+    radial-gradient(ellipse at 50% 80%,rgba(255,200,220,.08) 0%,transparent 60%);
+  animation:cherryMist 5s ease-in-out infinite alternate;
+}
+@keyframes cherryMist{0%{opacity:.5;transform:translateY(0)}100%{opacity:1;transform:translateY(-10px)}}
+
+/* AMÉRIQUES — forêt tropicale et tempête */
+#bg-ameriques{
+  background:radial-gradient(ellipse at 50% 50%,#001a00 0%,#002200 40%,#000d00 80%,#050508 100%);
+}
+#bg-ameriques::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 40%,rgba(0,200,50,.12) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 60%,rgba(50,200,0,.1) 0%,transparent 45%),
+    radial-gradient(ellipse at 50% 20%,rgba(0,100,0,.2) 0%,transparent 60%);
+  animation:jungleBreath 4s ease-in-out infinite alternate;
+}
+@keyframes jungleBreath{0%{opacity:.6;filter:blur(30px)}100%{opacity:1;filter:blur(20px)}}
+
+/* Particules flottantes */
+.particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:.8}90%{opacity:.3}100%{transform:translateY(-10vh) rotate(720deg);opacity:0}}
+
+/* ────────────────────────────────────────────
+   TABS DES CONTINENTS
+──────────────────────────────────────────── */
+.continent-tabs-section{
+  position:relative;z-index:10;
+  padding:6rem 2rem 2rem;
+}
+.section-label{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--or);margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem}
+.section-label::after{content:'';display:block;width:2rem;height:1px;background:var(--or)}
+h2.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:300;line-height:1.1;color:var(--ivoire);margin-bottom:1rem}
+h2.section-title em{font-style:italic;color:var(--or)}
+.section-intro{font-size:.95rem;color:var(--pierre-clair);max-width:520px;margin-bottom:3rem}
+
+.continent-tabs{
+  display:flex;gap:0;flex-wrap:wrap;
+  border-bottom:1px solid rgba(201,168,76,.2);
+  margin-bottom:3rem;
+}
+.ctab{
+  padding:.9rem 1.8rem;
+  background:transparent;border:none;border-bottom:2px solid transparent;
+  font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.18em;
+  text-transform:uppercase;cursor:pointer;transition:all .3s;
+  color:var(--pierre-clair);position:relative;
+  display:flex;align-items:center;gap:.6rem;
+}
+.ctab .tab-icon{font-size:1.1rem;transition:transform .3s}
+.ctab:hover{color:var(--ivoire)}
+.ctab.active{color:var(--or);border-bottom-color:var(--or)}
+.ctab.active .tab-icon{transform:scale(1.2)}
+
+/* couleurs actives par continent */
+.ctab[data-continent="afrique"].active{color:#ff9800;border-bottom-color:#ff9800}
+.ctab[data-continent="nordique"].active{color:#00ff88;border-bottom-color:#00ff88}
+.ctab[data-continent="mediterranee"].active{color:#64b5f6;border-bottom-color:#64b5f6}
+.ctab[data-continent="asie"].active{color:#f48fb1;border-bottom-color:#f48fb1}
+.ctab[data-continent="ameriques"].active{color:#81c784;border-bottom-color:#81c784}
+
+/* ─── PANNEAU CONTINENT ─── */
+.continent-panel{display:none}
+.continent-panel.active{display:block}
+
+/* En-tête du continent */
+.continent-header{
+  position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);
+  margin-bottom:2.5rem;padding:3rem 2.5rem;
+}
+.continent-header::before{
+  content:'';position:absolute;inset:0;
+  opacity:.07;background-size:cover;background-position:center;
+}
+.ch-eyebrow{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:.8rem;opacity:.7}
+.ch-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,4rem);font-weight:300;line-height:1;margin-bottom:.8rem}
+.ch-subtitle{font-size:.9rem;font-style:italic;opacity:.7;max-width:500px}
+.ch-stats{display:flex;gap:3rem;margin-top:2rem}
+.ch-stat span:first-child{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;display:block;line-height:1}
+.ch-stat span:last-child{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+
+/* Accent couleurs par continent */
+.afrique .ch-eyebrow,.afrique .ch-stat span:first-child{color:#ff9800}
+.afrique .continent-header{border-color:rgba(255,152,0,.2);background:rgba(255,100,0,.05)}
+.nordique .ch-eyebrow,.nordique .ch-stat span:first-child{color:#00ff88}
+.nordique .continent-header{border-color:rgba(0,255,136,.2);background:rgba(0,100,50,.08)}
+.mediterranee .ch-eyebrow,.mediterranee .ch-stat span:first-child{color:#64b5f6}
+.mediterranee .continent-header{border-color:rgba(100,181,246,.2);background:rgba(0,50,120,.08)}
+.asie .ch-eyebrow,.asie .ch-stat span:first-child{color:#f48fb1}
+.asie .continent-header{border-color:rgba(244,143,177,.2);background:rgba(100,0,80,.08)}
+.ameriques .ch-eyebrow,.ameriques .ch-stat span:first-child{color:#81c784}
+.ameriques .continent-header{border-color:rgba(129,199,132,.2);background:rgba(0,80,0,.08)}
+
+/* ─── SOUS-PANNEAUX (régions) ─── */
+.region-nav{display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap}
+.region-btn{
+  padding:.45rem 1.1rem;border:1px solid rgba(201,168,76,.18);
+  background:transparent;color:var(--pierre-clair);
+  font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
+  cursor:pointer;transition:all .25s;
+}
+.region-btn:hover,.region-btn.active{background:rgba(201,168,76,.08);border-color:rgba(201,168,76,.5);color:var(--or)}
+
+/* continent-specific region btn colors */
+.afrique .region-btn:hover,.afrique .region-btn.active{color:#ff9800;border-color:rgba(255,152,0,.5);background:rgba(255,100,0,.08)}
+.nordique .region-btn:hover,.nordique .region-btn.active{color:#00ff88;border-color:rgba(0,255,136,.4);background:rgba(0,80,40,.1)}
+.mediterranee .region-btn:hover,.mediterranee .region-btn.active{color:#64b5f6;border-color:rgba(100,181,246,.4);background:rgba(0,50,120,.1)}
+.asie .region-btn:hover,.asie .region-btn.active{color:#f48fb1;border-color:rgba(244,143,177,.4);background:rgba(100,0,80,.1)}
+.ameriques .region-btn:hover,.ameriques .region-btn.active{color:#81c784;border-color:rgba(129,199,132,.4);background:rgba(0,60,0,.1)}
+
+/* ─── GRILLE DÉCOUVERTES ─── */
+.discoveries-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.disc-card{
+  background:rgba(237,232,220,.03);
+  border:1px solid rgba(201,168,76,.1);
+  padding:1.8rem;cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.disc-card:hover{background:rgba(201,168,76,.05);border-color:rgba(201,168,76,.3)}
+.disc-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s;opacity:.5}
+.disc-card:hover::after{transform:scaleX(1)}
+
+/* couleurs de trait au hover selon continent */
+.afrique .disc-card{color:#ff9800}
+.nordique .disc-card{color:#00ff88}
+.mediterranee .disc-card{color:#64b5f6}
+.asie .disc-card{color:#f48fb1}
+.ameriques .disc-card{color:#81c784}
+
+.disc-card.featured{grid-column:span 2;background:rgba(237,232,220,.04)}
+.disc-badge{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;padding:.18rem .5rem;display:inline-block;margin-bottom:.8rem}
+.afrique .disc-badge{background:rgba(255,152,0,.2);color:#ff9800}
+.nordique .disc-badge{background:rgba(0,255,136,.15);color:#00ff88}
+.mediterranee .disc-badge{background:rgba(100,181,246,.15);color:#64b5f6}
+.asie .disc-badge{background:rgba(244,143,177,.15);color:#f48fb1}
+.ameriques .disc-badge{background:rgba(129,199,132,.15);color:#81c784}
+
+.disc-region{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;opacity:.5;margin-bottom:.4rem}
+.disc-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;color:var(--ivoire);margin-bottom:.6rem;line-height:1.25}
+.disc-excerpt{font-size:.8rem;color:var(--pierre-clair);line-height:1.6}
+.disc-date{font-family:'Space Mono',monospace;font-size:.55rem;color:var(--pierre);margin-top:1rem;letter-spacing:.08em}
+.disc-read{display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.5;transition:opacity .2s}
+.disc-card:hover .disc-read{opacity:1}
+
+/* ─── MODAL ─── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(5,4,3,.92);z-index:500;align-items:center;justify-content:center;padding:1.5rem;backdrop-filter:blur(6px)}
+.modal-overlay.open{display:flex}
+.modal-box{
+  background:#15120c;max-width:680px;width:100%;
+  border:1px solid rgba(201,168,76,.2);
+  max-height:88vh;overflow-y:auto;
+  position:relative;animation:modalIn .35s ease;
+}
+@keyframes modalIn{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+.modal-header{padding:2.5rem 2.5rem 1.5rem;border-bottom:1px solid rgba(201,168,76,.12)}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--pierre);font-size:1.1rem;cursor:pointer;transition:color .2s;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{color:var(--or)}
+.modal-continent-badge{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;padding:.2rem .6rem;display:inline-block;margin-bottom:1rem}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:300;line-height:1.15;margin-bottom:.5rem}
+.modal-meta{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--pierre-clair);letter-spacing:.12em}
+.modal-body{padding:2rem 2.5rem 2.5rem}
+.modal-body p{font-size:.88rem;line-height:1.85;color:var(--pierre-clair);margin-bottom:1.1rem}
+.modal-body p:first-child{font-size:.95rem;color:var(--ivoire);font-style:italic}
+.modal-body h4{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--or);margin:1.5rem 0 .5rem;font-weight:400}
+.modal-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(201,168,76,.1)}
+.modal-tag{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .6rem;background:rgba(201,168,76,.08);color:var(--pierre-clair)}
+
+/* Couleurs modal par continent */
+.modal-box.afrique .modal-continent-badge{background:rgba(255,152,0,.15);color:#ff9800}
+.modal-box.afrique .modal-title{color:#ffcc80}
+.modal-box.nordique .modal-continent-badge{background:rgba(0,255,136,.1);color:#00ff88}
+.modal-box.nordique .modal-title{color:#b2ffdb}
+.modal-box.mediterranee .modal-continent-badge{background:rgba(100,181,246,.1);color:#64b5f6}
+.modal-box.mediterranee .modal-title{color:#bbdefb}
+.modal-box.asie .modal-continent-badge{background:rgba(244,143,177,.1);color:#f48fb1}
+.modal-box.asie .modal-title{color:#fce4ec}
+.modal-box.ameriques .modal-continent-badge{background:rgba(129,199,132,.1);color:#81c784}
+.modal-box.ameriques .modal-title{color:#c8e6c9}
+
+/* ─── ÉVALUATION ─── */
+#evaluation{padding:6rem 2rem;background:var(--fond);position:relative;z-index:10}
+.eval-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.eval-form-wrap{background:rgba(237,232,220,.03);border:1px solid rgba(201,168,76,.2);padding:2.5rem}
+.form-group{margin-bottom:1.4rem}
+.form-group label{display:block;margin-bottom:.45rem;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pierre-clair)}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:rgba(237,232,220,.05);border:1px solid rgba(201,168,76,.2);color:var(--ivoire);font-family:'Source Serif 4',serif;font-size:.92rem;padding:.7rem 1rem;outline:none;transition:border-color .25s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--or)}
+.form-group select option{background:#1a1710}
+.form-group textarea{resize:vertical;min-height:90px}
+.upload-area{border:1px dashed rgba(201,168,76,.3);padding:1.8rem;text-align:center;cursor:pointer;transition:background .25s;margin-bottom:1.4rem}
+.upload-area:hover{background:rgba(201,168,76,.06)}
+.upload-icon{font-size:1.6rem;margin-bottom:.4rem;opacity:.4}
+.upload-area p{font-size:.8rem;color:var(--pierre-clair);font-style:italic}
+.eval-result{background:linear-gradient(135deg,#1c180e,#12100a);border:1px solid rgba(201,168,76,.3);padding:2.5rem;position:relative;overflow:hidden;min-height:400px;display:flex;flex-direction:column;justify-content:space-between}
+.eval-result::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--or),transparent)}
+.result-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--pierre);gap:1rem;min-height:300px}
+.result-placeholder .glyph{font-size:2.8rem;opacity:.2;font-family:'Cormorant Garamond',serif}
+.result-placeholder p{font-size:.82rem;font-style:italic}
+.result-content{display:none}
+.result-content.visible{display:block}
+.result-name{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;color:var(--or);margin-bottom:.3rem}
+.result-period{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--pierre-clair);letter-spacing:.12em}
+.result-score{display:flex;align-items:baseline;gap:.5rem;margin:1.2rem 0}
+.score-num{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:300;color:var(--or);line-height:1}
+.score-label{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--pierre-clair);letter-spacing:.08em;text-transform:uppercase}
+.bar-row{display:flex;align-items:center;gap:1rem;margin-bottom:.6rem}
+.bar-label{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.08em;color:var(--pierre-clair);width:90px;flex-shrink:0;text-transform:uppercase}
+.bar-track{flex:1;height:2px;background:rgba(255,255,255,.08)}
+.bar-fill{height:100%;background:linear-gradient(to right,var(--terre),var(--or));width:0;transition:width 1s ease}
+.bar-val{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--or);width:28px;text-align:right}
+.result-desc{font-size:.85rem;line-height:1.7;color:var(--pierre-clair);font-style:italic;border-top:1px solid rgba(201,168,76,.12);padding-top:1rem;margin-top:1rem}
+.result-estimate{margin-top:.8rem;font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--ivoire)}
+.result-estimate strong{color:var(--or);font-weight:400}
+.loading-ring{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;min-height:300px}
+.loading-ring.active{display:flex}
+.ring{width:44px;height:44px;border:1px solid rgba(201,168,76,.2);border-top-color:var(--or);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-ring p{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--pierre);text-transform:uppercase}
+
+/* STATS BAND */
+.stats-band{background:rgba(201,168,76,.06);border-top:1px solid rgba(201,168,76,.13);border-bottom:1px solid rgba(201,168,76,.13);padding:3rem 2rem;position:relative;z-index:10}
+.stats-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-item{text-align:center;padding:.8rem}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;color:var(--or);line-height:1;display:block}
+.stat-label{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pierre-clair);margin-top:.3rem;display:block}
+
+/* FOOTER */
+footer{background:#080705;border-top:1px solid rgba(201,168,76,.1);padding:2.5rem 2rem;position:relative;z-index:10}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;letter-spacing:.2em;color:var(--or);text-transform:uppercase}
+.footer-copy{font-family:'Space Mono',monospace;font-size:.55rem;color:var(--pierre);letter-spacing:.08em}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pierre);text-decoration:none;transition:color .25s}
+.footer-links a:hover{color:var(--or)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--or);color:var(--noir);font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:.9rem 1.4rem;z-index:600;transform:translateY(4rem);opacity:0;transition:all .4s ease}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* CONTAINER */
+.container{max-width:1100px;margin:0 auto}
+
+@media(max-width:900px){
+  .discoveries-grid{grid-template-columns:1fr}
+  .disc-card.featured{grid-column:span 1}
+  .eval-grid{grid-template-columns:1fr}
+  .stats-inner{grid-template-columns:repeat(2,1fr)}
+  .footer-inner{flex-direction:column;gap:1.5rem;text-align:center}
+  .ch-stats{flex-wrap:wrap;gap:1.5rem}
+  nav{padding:.9rem 1.2rem}
+  .nav-links{display:none}
+}
+@media(max-width:600px){
+  .continent-tabs{gap:0}
+  .ctab{padding:.7rem .9rem;font-size:.52rem}
+  .ctab .tab-icon{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Fonds animés continents -->
+<div class="continent-bg" id="bg-afrique"></div>
+<div class="continent-bg" id="bg-nordique"></div>
+<div class="continent-bg" id="bg-mediterranee"></div>
+<div class="continent-bg" id="bg-asie"></div>
+<div class="continent-bg" id="bg-ameriques"></div>
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Anti<span>quitas</span></a>
+  <ul class="nav-links">
+    <li><a href="#continents">Découvertes</a></li>
+    <li><a href="#evaluation">Évaluation IA</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">5 Continents · Des millénaires d'histoire</p>
+  <h1>Antiquités<br><em>&amp; Archéologie</em></h1>
+  <p class="hero-sub">Explorez les grandes découvertes archéologiques à travers les civilisations du monde entier, et évaluez vos objets anciens.</p>
+  <div class="hero-ctas">
+    <a href="#continents" class="btn-primary">Explorer les continents</a>
+    <a href="#evaluation" class="btn-ghost">Évaluer un objet</a>
+  </div>
+  <div class="scroll-hint">Défiler</div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="stat-item"><span class="stat-num">5</span><span class="stat-label">Continents explorés</span></div>
+    <div class="stat-item"><span class="stat-num">48</span><span class="stat-label">Découvertes archivées</span></div>
+    <div class="stat-item"><span class="stat-num">12 000+</span><span class="stat-label">Objets évalués</span></div>
+    <div class="stat-item"><span class="stat-num">68</span><span class="stat-label">Pays représentés</span></div>
+  </div>
+</div>
+
+<!-- CONTINENTS -->
+<section id="continents">
+  <div class="continent-tabs-section">
+    <div class="container">
+      <div class="section-label">Archéologie mondiale</div>
+      <h2 class="section-title">Découvertes par <em>Continent</em></h2>
+      <p class="section-intro">Chaque région du monde recèle des trésors enfouis. Sélectionnez un continent pour plonger dans ses civilisations perdues.</p>
+
+      <!-- ONGLETS -->
+      <div class="continent-tabs">
+        <button class="ctab active" data-continent="afrique" onclick="switchContinent('afrique',this)">
+          <span class="tab-icon">☀️</span> Afrique
+        </button>
+        <button class="ctab" data-continent="nordique" onclick="switchContinent('nordique',this)">
+          <span class="tab-icon">🌌</span> Europe Nordique
+        </button>
+        <button class="ctab" data-continent="mediterranee" onclick="switchContinent('mediterranee',this)">
+          <span class="tab-icon">🏛️</span> Méditerranée
+        </button>
+        <button class="ctab" data-continent="asie" onclick="switchContinent('asie',this)">
+          <span class="tab-icon">🌸</span> Asie
+        </button>
+        <button class="ctab" data-continent="ameriques" onclick="switchContinent('ameriques',this)">
+          <span class="tab-icon">🌿</span> Amériques
+        </button>
+      </div>
+
+      <!-- ═══ AFRIQUE ═══ -->
+      <div class="continent-panel afrique active" id="panel-afrique">
+        <div class="continent-header">
+          <div class="ch-eyebrow">☀️ Soleil · Sable · Civilisations millénaires</div>
+          <div class="ch-title">Afrique</div>
+          <div class="ch-subtitle">Du Sahara aux savanes, berceau de l'humanité et des premières grandes civilisations</div>
+          <div class="ch-stats">
+            <div class="ch-stat"><span>3 200</span><span>ans av. J.-C. — Premières dynasties</span></div>
+            <div class="ch-stat"><span>12</span><span>civilisations majeures</span></div>
+            <div class="ch-stat"><span>18</span><span>découvertes archivées</span></div>
+          </div>
+        </div>
+        <div class="region-nav" id="regions-afrique">
+          <button class="region-btn active" onclick="filterRegion('afrique','all',this)">Toute l'Afrique</button>
+          <button class="region-btn" onclick="filterRegion('afrique','egypte',this)">🇪🇬 Égypte ancienne</button>
+          <button class="region-btn" onclick="filterRegion('afrique','subsaharienne',this)">🌍 Afrique subsaharienne</button>
+          <button class="region-btn" onclick="filterRegion('afrique','maghreb',this)">🏔️ Maghreb & Carthage</button>
+          <button class="region-btn" onclick="filterRegion('afrique','koush',this)">⚱️ Koush & Nubie</button>
+        </div>
+        <div class="discoveries-grid" id="grid-afrique"></div>
+      </div>
+
+      <!-- ═══ NORDIQUE ═══ -->
+      <div class="continent-panel nordique" id="panel-nordique">
+        <div class="continent-header">
+          <div class="ch-eyebrow">🌌 Aurores boréales · Glace · Sagas épiques</div>
+          <div class="ch-title">Europe Nordique</div>
+          <div class="ch-subtitle">Des fjords de Scandinavie aux plaines d'Europe centrale, terres de Vikings et de druides</div>
+          <div class="ch-stats">
+            <div class="ch-stat"><span>793</span><span>ap. J.-C. — Ère viking</span></div>
+            <div class="ch-stat"><span>8</span><span>cultures documentées</span></div>
+            <div class="ch-stat"><span>14</span><span>découvertes archivées</span></div>
+          </div>
+        </div>
+        <div class="region-nav" id="regions-nordique">
+          <button class="region-btn active" onclick="filterRegion('nordique','all',this)">Tout le Nord</button>
+          <button class="region-btn" onclick="filterRegion('nordique','vikings',this)">⚔️ Vikings & Scandinaves</button>
+          <button class="region-btn" onclick="filterRegion('nordique','celtes',this)">🌀 Celtes & Druides</button>
+          <button class="region-btn" onclick="filterRegion('nordique','germains',this)">🛡️ Germains & Saxons</button>
+        </div>
+        <div class="discoveries-grid" id="grid-nordique"></div>
+      </div>
+
+      <!-- ═══ MÉDITERRANÉE ═══ -->
+      <div class="continent-panel mediterranee" id="panel-mediterranee">
+        <div class="continent-header">
+          <div class="ch-eyebrow">🏛️ Marbres · Amphores · Philosophie éternelle</div>
+          <div class="ch-title">Méditerranée</div>
+          <div class="ch-subtitle">Grèce, Rome, Phénicie — les fondements de la civilisation occidentale</div>
+          <div class="ch-stats">
+            <div class="ch-stat"><span>3 000</span><span>ans av. J.-C. — Minoens</span></div>
+            <div class="ch-stat"><span>15</span><span>cultures documentées</span></div>
+            <div class="ch-stat"><span>16</span><span>découvertes archivées</span></div>
+          </div>
+        </div>
+        <div class="region-nav" id="regions-mediterranee">
+          <button class="region-btn active" onclick="filterRegion('mediterranee','all',this)">Toute la Méditerranée</button>
+          <button class="region-btn" onclick="filterRegion('mediterranee','grece',this)">🏺 Grèce antique</button>
+          <button class="region-btn" onclick="filterRegion('mediterranee','rome',this)">🦅 Empire romain</button>
+          <button class="region-btn" onclick="filterRegion('mediterranee','phenicie',this)">⛵ Phénicie & Proche-Orient</button>
+        </div>
+        <div class="discoveries-grid" id="grid-mediterranee"></div>
+      </div>
+
+      <!-- ═══ ASIE ═══ -->
+      <div class="continent-panel asie" id="panel-asie">
+        <div class="continent-header">
+          <div class="ch-eyebrow">🌸 Cerisiers · Brume · Dynasties impériales</div>
+          <div class="ch-title">Asie</div>
+          <div class="ch-subtitle">De la Chine des Han au Japon féodal, trésors d'un Orient millénaire</div>
+          <div class="ch-stats">
+            <div class="ch-stat"><span>2 100</span><span>ans av. J.-C. — Dynastie Xia</span></div>
+            <div class="ch-stat"><span>20</span><span>cultures documentées</span></div>
+            <div class="ch-stat"><span>16</span><span>découvertes archivées</span></div>
+          </div>
+        </div>
+        <div class="region-nav" id="regions-asie">
+          <button class="region-btn active" onclick="filterRegion('asie','all',this)">Toute l'Asie</button>
+          <button class="region-btn" onclick="filterRegion('asie','chine',this)">🐉 Chine impériale</button>
+          <button class="region-btn" onclick="filterRegion('asie','japon',this)">🗡️ Japon ancien</button>
+          <button class="region-btn" onclick="filterRegion('asie','inde',this)">🪷 Inde & Indus</button>
+        </div>
+        <div class="discoveries-grid" id="grid-asie"></div>
+      </div>
+
+      <!-- ═══ AMÉRIQUES ═══ -->
+      <div class="continent-panel ameriques" id="panel-ameriques">
+        <div class="continent-header">
+          <div class="ch-eyebrow">🌿 Jungle · Pyramides · Étoiles mayas</div>
+          <div class="ch-title">Amériques</div>
+          <div class="ch-subtitle">Des Mayas aux Incas, des pyramides d'Aztèques aux mounds des Hopewell</div>
+          <div class="ch-stats">
+            <div class="ch-stat"><span>3 000</span><span>ans av. J.-C. — Caral (Pérou)</span></div>
+            <div class="ch-stat"><span>10</span><span>cultures documentées</span></div>
+            <div class="ch-stat"><span>12</span><span>découvertes archivées</span></div>
+          </div>
+        </div>
+        <div class="region-nav" id="regions-ameriques">
+          <button class="region-btn active" onclick="filterRegion('ameriques','all',this)">Toutes les Amériques</button>
+          <button class="region-btn" onclick="filterRegion('ameriques','mesoamerique',this)">🌽 Mésoamérique</button>
+          <button class="region-btn" onclick="filterRegion('ameriques','andine',this)">🦙 Civilisation andine</button>
+          <button class="region-btn" onclick="filterRegion('ameriques','nordamerique',this)">🪶 Amérique du Nord</button>
+        </div>
+        <div class="discoveries-grid" id="grid-ameriques"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ÉVALUATION -->
+<section id="evaluation">
+  <div class="container">
+    <div class="section-label">Service d'expertise</div>
+    <h2 class="section-title">Évaluez votre <em>objet antique</em></h2>
+    <p class="section-intro">Soumettez vos pièces pour une analyse assistée par intelligence artificielle — authenticité, datation et estimation de valeur.</p>
+    <div class="eval-grid">
+      <div class="eval-form-wrap">
+        <div class="form-group"><label>Nom ou description</label><input type="text" id="obj-name" placeholder="Ex. Vase étrusque en céramique rouge…"></div>
+        <div class="form-group"><label>Catégorie</label>
+          <select id="obj-cat">
+            <option value="">— Sélectionner —</option>
+            <option>Céramique & Poterie</option><option>Monnaies & Médailles</option>
+            <option>Bijoux & Ornements</option><option>Sculpture & Statuaire</option>
+            <option>Armes & Armures</option><option>Manuscrits & Papyrus</option>
+            <option>Mobilier & Objets quotidiens</option><option>Art sacré & Rituels</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Provenance / Période estimée</label><input type="text" id="obj-period" placeholder="Ex. Grèce antique, IVe siècle av. J.-C."></div>
+        <div class="form-group"><label>Description supplémentaire</label><textarea id="obj-desc" placeholder="Matière, dimensions, inscriptions, état de conservation…"></textarea></div>
+        <div class="upload-area" onclick="document.getElementById('file-input').click()">
+          <div class="upload-icon">⊕</div>
+          <p>Ajouter des photos de l'objet</p>
+          <p style="font-size:.72rem;margin-top:.3rem;opacity:.5">JPG, PNG — max 10 Mo</p>
+          <input type="file" id="file-input" accept="image/*" multiple style="display:none" onchange="handleFile(this)">
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="runEval()">Lancer l'évaluation IA</button>
+      </div>
+      <div class="eval-result">
+        <div class="loading-ring" id="loading-ring"><div class="ring"></div><p>Analyse en cours…</p></div>
+        <div class="result-placeholder" id="result-placeholder">
+          <div class="glyph">𓂀</div>
+          <p>Remplissez le formulaire et lancez l'évaluation pour voir les résultats.</p>
+        </div>
+        <div class="result-content" id="result-content">
+          <div><div class="result-name" id="res-name">—</div><div class="result-period" id="res-period">—</div></div>
+          <div class="result-score"><div class="score-num" id="res-score">—</div><div class="score-label">Score<br>d'authenticité<br>/ 100</div></div>
+          <div>
+            <div class="bar-row"><div class="bar-label">Authenticité</div><div class="bar-track"><div class="bar-fill" id="bar-auth"></div></div><div class="bar-val" id="val-auth">—</div></div>
+            <div class="bar-row"><div class="bar-label">Rareté</div><div class="bar-track"><div class="bar-fill" id="bar-rare"></div></div><div class="bar-val" id="val-rare">—</div></div>
+            <div class="bar-row"><div class="bar-label">Conservation</div><div class="bar-track"><div class="bar-fill" id="bar-cons"></div></div><div class="bar-val" id="val-cons">—</div></div>
+            <div class="bar-row"><div class="bar-label">Intérêt hist.</div><div class="bar-track"><div class="bar-fill" id="bar-hist"></div></div><div class="bar-val" id="val-hist">—</div></div>
+          </div>
+          <div class="result-desc" id="res-desc">—</div>
+          <div class="result-estimate" id="res-est"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-inner">
+    <div class="footer-logo">Antiquitas</div>
+    <div class="footer-copy">© 2025 Antiquitas — Tous droits réservés</div>
+    <div class="footer-links"><a href="#">À propos</a><a href="#">Conditions</a><a href="#">Contact</a></div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <div class="modal-continent-badge" id="modal-badge">—</div>
+      <div class="modal-title" id="modal-title">—</div>
+      <div class="modal-meta" id="modal-meta">—</div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   DONNÉES
+════════════════════════════════════════════════════════ */
+const DATA = {
+  afrique: [
+    {
+      id:'af1', region:'egypte', featured:true,
+      badge:'À la Une', lieu:'Égypte — Louxor', date:'Mai 2025', tag:'Tombe royale',
+      title:'Sépulture inédite de la XVIIIe Dynastie',
+      excerpt:'Une tombe intacte contenant plus de 300 objets funéraires, dont un masque en or massif attribué à un noble de la cour d\'Aménophis III.',
+      content:`<p>L'équipe conjointe du CNRS et du Conseil Suprême des Antiquités égyptiennes a mis au jour, dans la Vallée des Nobles, une chambre funéraire datant du règne d'Aménophis III (vers 1390–1352 av. J.-C.). La tombe, restée scellée depuis l'Antiquité, n'avait jamais été pillée.</p>
+      <h4>Le mobilier funéraire</h4>
+      <p>Plus de 300 objets ont été retrouvés : canopes en albâtre, amulettes en lapis-lazuli, papyrus du Livre des Morts, et — pièce maîtresse — un masque anthropoïde en électrum (alliage or-argent) d'une facture exceptionnelle. Des couronnes florales encore partiellement préservées indiquent un dépôt funéraire soigné.</p>
+      <h4>Identification du défunt</h4>
+      <p>Le propriétaire de la tombe, identifié par cartouches comme "Amenhotep, Gardien des Greniers du Sud", n'était pas encore répertorié dans les sources disponibles. Son titre suggère un rôle administratif de premier plan dans l'économie du palais.</p>
+      <h4>Analyses et perspectives</h4>
+      <p>Les analyses au carbone 14 confirment une datation entre -1380 et -1350. Une publication scientifique est attendue dans le Journal of Egyptian Archaeology. Les objets resteront en Égypte et seront exposés au futur Grand Musée du Caire.</p>`,
+      tags:['XVIIIe Dynastie','Or','Masque funéraire','Louxor','CNRS']
+    },
+    {
+      id:'af2', region:'egypte',
+      badge:'Nouveau', lieu:'Égypte — Saqqara', date:'Janvier 2025', tag:'Papyrus',
+      title:'Papyrus médical inédit du Moyen Empire découvert',
+      excerpt:'Un rouleau de papyrus de 5 mètres décrivant 47 recettes médicales jusqu\'alors inconnues, datant de la XIIe Dynastie.',
+      content:`<p>Lors de fouilles de routine à Saqqara, une équipe germano-égyptienne a mis au jour un papyrus médical exceptionnel, roulé dans une boîte en sycomore scellée à la cire.</p>
+      <h4>Contenu du manuscrit</h4>
+      <p>Le document de 5,2 mètres contient 47 prescriptions médicales traitant de maladies cardiaques, de troubles digestifs et de soins obstétriques. Plusieurs recettes mentionnent des plantes non identifiées dans les formulaires médicaux connus (Papyrus Ebers, Smith).</p>
+      <h4>Datation et contexte</h4>
+      <p>La paléographie et les formules rituelles intégrées aux prescriptions permettent de dater le texte de la XIIe Dynastie (1985–1773 av. J.-C.). Il s'agirait du plus ancien traité médical gynécologique découvert à ce jour.</p>`,
+      tags:['Papyrus','Médecine','XIIe Dynastie','Saqqara','Écriture hiératique']
+    },
+    {
+      id:'af3', region:'subsaharienne',
+      badge:'Exclusif', lieu:'Zimbabwe — Grand Zimbabwe', date:'Mars 2025', tag:'Architecture',
+      title:'Nouvelles structures mégalithiques au Grand Zimbabwe',
+      excerpt:'Des relevés LiDAR révèlent 23 structures supplémentaires autour de la grande enceinte, triplant l\'étendue estimée de la cité médiévale.',
+      content:`<p>Un survol LiDAR mené par l'Université du Zimbabwe et le Getty Conservation Institute a révélé, sous la végétation dense entourant le site de Grand Zimbabwe, 23 nouvelles structures en pierre sèche.</p>
+      <h4>Ampleur de la découverte</h4>
+      <p>Ces structures — enclos, tours de guet, greniers — s'étendent sur 4 km² supplémentaires, portant la surface totale de la cité médiévale à plus de 7 km². La population de la cité à son apogée (XIVe siècle) est réévaluée à 18 000 habitants, contre 11 000 estimés auparavant.</p>
+      <h4>Civilisation shona</h4>
+      <p>Les fouilles de surface ont livré des perles en verre de fabrication islamique, confirmant les échanges commerciaux intenses avec la côte swahilie et, au-delà, avec le monde arabe et l'Inde. Grand Zimbabwe contrôlait le commerce de l'or du plateau zimbabwéen.</p>`,
+      tags:['LiDAR','Zimbabwe','Architecture en pierre sèche','Shona','Commerce médiéval']
+    },
+    {
+      id:'af4', region:'koush',
+      badge:'Rarissime', lieu:'Soudan — Méroé', date:'Décembre 2024', tag:'Métallurgie',
+      title:'Atelier de bronziers koushites à Méroé',
+      excerpt:'Un complexe artisanal du IIe siècle révèle les techniques de fonderie du royaume de Koush, avec un four encore plein de résidus métalliques.',
+      content:`<p>Une mission soudano-polonaise a dégagé, à Méroé, un vaste atelier métallurgique daté du IIe siècle de notre ère. L'ensemble comprend quatre fours de fusion, des creusets en céramique et des moules présentant des formes de divinités méroïtiques inédites.</p>
+      <h4>Techniques de fonderie</h4>
+      <p>L'analyse des scories montre l'utilisation combinée de cuivre, d'étain et de plomb pour la production de bronzes royaux et cultuels. Un four contient encore 3 kg de métal solidifié — un instantané de la production il y a 1 800 ans.</p>
+      <h4>Rayonnement commercial</h4>
+      <p>Des lingots présentant des marques de poids égyptiennes et arabes confirment que Méroé exportait ses bronzes vers l'Égypte romaine et la péninsule arabique, faisant du royaume de Koush un pivot métallurgique majeur de l'Antiquité africaine.</p>`,
+      tags:['Bronze','Méroé','Koush','Nubie','Métallurgie antique']
+    },
+    {
+      id:'af5', region:'maghreb',
+      badge:'Récent', lieu:'Tunisie — Carthage', date:'Novembre 2024', tag:'Tophet',
+      title:'Nouveau secteur du Tophet carthaginois fouillé',
+      excerpt:'Des urnes funéraires révèlent des pratiques rituelles complexes à Carthage entre le VIIIe et le IIe siècle avant notre ère.',
+      content:`<p>Les fouilles menées par l'Institut National du Patrimoine tunisien et l'Université de Rome ont mis au jour un nouveau secteur du Tophet de Carthage, le célèbre sanctuaire phénicien longtemps controversé.</p>
+      <h4>Les urnes et leur contenu</h4>
+      <p>Cent quarante nouvelles urnes ont été dégagées, contenant des restes osseux d'enfants en bas âge mais aussi d'agneaux et de chevreaux — remplaçants rituels selon une pratique bien documentée dans les textes bibliques. L'analyse ADN ancienne permettra de mieux comprendre la démographie de Carthage.</p>
+      <h4>Réévaluation du site</h4>
+      <p>Les fouilles permettent de dater les premières utilisations du Tophet vers 800 av. J.-C., soit un siècle plus tôt que les estimations précédentes. La stratigraphie révèle huit phases d'utilisation distinctes jusqu'à la destruction de Carthage en 146 av. J.-C.</p>`,
+      tags:['Carthage','Phénicie','Tophet','Tunisie','Rituel funéraire']
+    },
+    {
+      id:'af6', region:'egypte',
+      badge:'2024', lieu:'Égypte — Alexandrie (fond marin)', date:'Octobre 2024', tag:'Épave',
+      title:'Épave ptolémaïque chargée de statues retrouvée',
+      excerpt:'À 40 mètres de profondeur dans la baie d\'Aboukir, une galère du IIe siècle av. J.-C. livre ses secrets : onze statues en marbre de Paros.',
+      content:`<p>L'équipe de l'IEASM (Institut Européen d'Archéologie Sous-Marine) a localisé et partiellement fouillé une galère marchande ptolémaïque reposant à 40 m de profondeur dans la baie d'Aboukir, à proximité des ruines d'Héracléion.</p>
+      <h4>La cargaison</h4>
+      <p>Onze statues en marbre de Paros — quatre représentations d'Isis, trois d'Osiris, deux sphinx et deux kouroi — ont été relevées dans des conditions de conservation remarquables. Leur style hybride gréco-égyptien témoigne de la synthèse culturelle de l'époque ptolémaïque.</p>
+      <h4>Le navire</h4>
+      <p>La coque en bois de cèdre, partiellement préservée sous les sédiments, mesure 28 mètres. Des amphores rhodiennes et des poids de balance en plomb confirment une route commerciale entre Rhodes, Alexandrie et le delta du Nil.</p>`,
+      tags:['Épave','Ptolémées','Alexandrie','Archéologie sous-marine','Marbre']
+    }
+  ],
+
+  nordique: [
+    {
+      id:'no1', region:'vikings', featured:true,
+      badge:'Sensation', lieu:'Norvège — Gjellestad', date:'Avril 2025', tag:'Bateau viking',
+      title:'Intérieur du bateau de Gjellestad entièrement cartographié',
+      excerpt:'L\'IRM du sol révèle pour la première fois la chambre funéraire intacte du plus grand bateau-tombe viking jamais découvert, avec mobilier et ossements.',
+      content:`<p>Grâce à des techniques de géo-radar de nouvelle génération, une équipe norvégienne de l'Université d'Oslo a pu cartographier en 3D l'intérieur complet du bateau-tombe de Gjellestad, enfoui sous un champ agricole depuis le IXe siècle.</p>
+      <h4>Une chambre funéraire intacte</h4>
+      <p>Les images révèlent une chambre centrale de 6 m² contenant des silhouettes métalliques identifiées comme un bouclier, une épée à pommeau serti de pierres, deux coffres en bois ferrés, et les restes squelettiques d'un individu de grande stature. La présence d'os animaux suggère l'immolation d'au moins deux chevaux.</p>
+      <h4>Le bateau lui-même</h4>
+      <p>Long de 19 mètres, le bateau conserve l'empreinte de ses 17 paires de rames et de sa proue sculptée. Il dépasse en taille le célèbre bateau d'Oseberg, redéfinissant notre compréhension des navires funéraires d'élite vikings.</p>`,
+      tags:['Vikings','Bateau-tombe','Norvège','Âge viking','Géo-radar']
+    },
+    {
+      id:'no2', region:'vikings',
+      badge:'Récent', lieu:'Islande — Reykjavik', date:'Mars 2025', tag:'Atelier',
+      title:'Atelier de fabrication runique découvert à Reykjavik',
+      excerpt:'Un atelier du Xe siècle contient 340 pierres runiques en cours de gravure, des outils de sculpteur et un abécédaire runique complet.',
+      content:`<p>Des travaux de construction dans le centre de Reykjavik ont mis au jour un atelier artisanal viking exceptionnel, daté par dendrochronologie de 960–985 apr. J.-C., soit les premières décennies de la colonie islandaise.</p>
+      <h4>Les pierres runiques</h4>
+      <p>340 galets et plaquettes en basalte portent des inscriptions runiques à différents stades de réalisation — des ébauches aux pièces finies. Un abécédaire complet du Futhark jeune gravé sur une baleine de côte constitue une pièce pédagogique unique pour l'apprentissage de l'écriture runique.</p>
+      <h4>Les outils et leur contexte</h4>
+      <p>Des burins en fer, des compas en os et des gabarits en bois permettent de reconstituer précisément les techniques de gravure. La présence de copeaux de bois de frêne suggère également la fabrication de bâtons runiques (rúnakefli) mentionnés dans les sagas.</p>`,
+      tags:['Runes','Islande','Artisanat viking','Futhark','Xe siècle']
+    },
+    {
+      id:'no3', region:'celtes',
+      badge:'Fouilles 2024', lieu:'Irlande — Boyne Valley', date:'Décembre 2024', tag:'Mégalithe',
+      title:'Nouveau passage mégalithique découvert à Newgrange',
+      excerpt:'Un quatrième couloir de chambre funéraire néolithique, orienté vers le solstice d\'été, enrichit le complexe de Brú na Bóinne.',
+      content:`<p>L'Office of Public Works irlandais et l'UCD School of Archaeology ont mis au jour un quatrième monument à couloir dans la vallée de la Boyne, à 800 mètres du célèbre tumulus de Newgrange.</p>
+      <h4>Architecture et orientation</h4>
+      <p>Le couloir de 18 mètres est orienté vers le lever du soleil au solstice d'été — à l'opposé de Newgrange qui célèbre le solstice d'hiver. Cette complémentarité solaire suggère un plan d'ensemble délibéré pour l'ensemble du complexe funéraire.</p>
+      <h4>Art pariétal</h4>
+      <p>Les parois du couloir et de la chambre centrale portent 340 motifs gravés : spirales triples, losanges imbriqués et chevrons — le corpus d'art mégalithique le plus riche découvert en Irlande depuis Knowth en 1968.</p>`,
+      tags:['Mégalithe','Celtes','Irlande','Néolithique','Newgrange','Solstice']
+    },
+    {
+      id:'no4', region:'germains',
+      badge:'2024', lieu:'Danemark — Jutland', date:'Septembre 2024', tag:'Trésor',
+      title:'Trésor de l\'ère des migrations mis au jour au Jutland',
+      excerpt:'794 pièces en or — torques, fibules, bracteates — constituant le plus grand trésor de l\'ère des Grandes Migrations jamais trouvé au Danemark.',
+      content:`<p>Un détectoriste amateur a signalé la découverte qui a conduit le Musée de Vejle et la National Museum of Denmark à fouiller un champ du Jutland central, révélant un trésor de 794 pièces en or.</p>
+      <h4>Composition du trésor</h4>
+      <p>L'ensemble comprend des torques torsadés, des fibules cloisonnées, des bracteates (médaillons d'or frappés) à iconographie germanique et nordique, et des lingots portant des marques de poids romaines. Le poids total dépasse 1,5 kg d'or.</p>
+      <h4>Interprétation historique</h4>
+      <p>La datation au Ve siècle — période des Grandes Migrations — et la richesse du dépôt suggèrent un enfouissement délibéré, probablement en période de troubles. Les bracteates présentent des inscriptions runiques incluant le nom "Odin" — parmi les plus anciens témoignages de ce culte.</p>`,
+      tags:['Or','Migrations','Danemark','Bracteates','Runes','Ve siècle']
+    }
+  ],
+
+  mediterranee: [
+    {
+      id:'me1', region:'grece', featured:true,
+      badge:'Majeur', lieu:'Grèce — Épidaure', date:'Avril 2025', tag:'Sanctuaire',
+      title:'Bibliothèque médicale d\'Asclépios retrouvée à Épidaure',
+      excerpt:'400 tablettes de plomb et 12 rouleaux de papyrus carbonisés révèlent le savoir médical du principal sanctuaire de guérison du monde grec.',
+      content:`<p>Une fouille du Service archéologique grec (EFA) dans le temenos d'Asclépios à Épidaure a mis au jour un dépôt exceptionnel de 400 tablettes de plomb et les vestiges carbonisés de 12 rouleaux de papyrus.</p>
+      <h4>Les tablettes de plomb</h4>
+      <p>Les tablettes contiennent des "guérisons miraculeuses" (iamata) — des récits de patients venues au sanctuaire, les symptômes qu'ils présentaient, les rêves qu'Asclépios leur envoyait et les traitements prescrits. Ces textes complètent le corpus des iamata déjà connus grâce aux inscriptions lapidaires du site.</p>
+      <h4>Les papyrus</h4>
+      <p>Les fragments carbonisés, traités au synchrotron de l'ESRF à Grenoble, livrent des textes de pharmacopée — listes d'herbes, dosages, préparations — attribuables à l'école hippocratique du IVe siècle av. J.-C. L'un des rouleaux mentionne explicitement "Hippocrate de Cos" comme source d'autorité.</p>`,
+      tags:['Grèce antique','Médecine','Asclépios','Épidaure','Papyrus']
+    },
+    {
+      id:'me2', region:'rome',
+      badge:'Pompéi', lieu:'Italie — Pompéi', date:'Mars 2025', tag:'Villa',
+      title:'Villa aux fresques astronomiques mise au jour à Pompéi',
+      excerpt:'Une demeure patricienne de 2 000 m² révèle un plafond entier peint en trompe-l\'œil représentant la voûte céleste avec les 48 constellations de Ptolémée.',
+      content:`<p>Les fouilles du Parc archéologique de Pompéi dans la Regio IX ont dégagé une villa aristocratique de 2 000 m² préservée sous les cendres du Vésuve depuis 79 ap. J.-C.</p>
+      <h4>Le plafond astronomique</h4>
+      <p>La pièce de réception (triclinium) présente un plafond en stuc peint représentant les 48 constellations du catalogue ptolémaïque, avec les étoiles en feuille d'or et les figures mythologiques en pigments bleu égyptien. C'est la plus grande représentation astronomique connue de l'Antiquité romaine.</p>
+      <h4>Les fresques narratives</h4>
+      <p>Les murs du péristyle montrent des scènes de l'Énéide en style dit du "quatrième style pompéien", d'une fraîcheur de couleurs stupéfiante. Des graffiti en latin et en osque sur les piliers révèlent la vie quotidienne de la maisonnée dans les années précédant l'éruption.</p>`,
+      tags:['Pompéi','Rome','Fresque','Astronomie','Vésuve','Ier siècle']
+    },
+    {
+      id:'me3', region:'phenicie',
+      badge:'Irak 2025', lieu:'Irak — Ninive', date:'Février 2025', tag:'Cunéiforme',
+      title:'Fragments inédits de l\'Épopée de Gilgamesh',
+      excerpt:'22 tablettes cunéiformes en akkadien complètent des passages inconnus du plus vieux récit littéraire de l\'humanité.',
+      content:`<p>L'équipe irakienne de la Direction Générale des Antiquités a authentifié 22 tablettes d'argile portant des inscriptions cunéiformes en akkadien, découvertes lors de travaux menés dans les ruines de Ninive.</p>
+      <h4>Nouvelles tablettes de Gilgamesh</h4>
+      <p>Trois tablettes appartiennent à des passages inédits de l'Épopée de Gilgamesh. Un fragment décrit avec détail le dialogue entre Gilgamesh et la déesse Siduri au bord de la mer — séquence jusqu'alors lacunaire. Un autre passage développe la construction du bateau avant le déluge.</p>
+      <h4>Les autres tablettes</h4>
+      <p>Dix-neuf tablettes contiennent des textes administratifs, astronomiques et divinatoires de la bibliothèque d'Assurbanipal (VIIe siècle av. J.-C.). Deux listes lexicales inédites élargiront notre compréhension du vocabulaire akkadien technique.</p>`,
+      tags:['Gilgamesh','Cunéiforme','Ninive','Assyrie','Akkadien']
+    },
+    {
+      id:'me4', region:'grece',
+      badge:'Mer Égée', lieu:'Grèce — Antikythera', date:'Novembre 2024', tag:'Épave',
+      title:'Nouveaux mécanismes retrouvés sur l\'épave d\'Antikythera',
+      excerpt:'Trois fragments supplémentaires du célèbre mécanisme astronomique, permettant de reconstituer 80% de l\'appareil.',
+      content:`<p>La mission sous-marine Return to Antikythera, menée par l'EFA et le Woods Hole Oceanographic Institution, a récupéré trois fragments de bronze supplémentaires du mécanisme d'Antikythera lors de la saison 2024.</p>
+      <h4>Reconstruction avancée</h4>
+      <p>Ces fragments, dont un grand engrenage de 17 cm de diamètre portant des inscriptions inédites, permettent de reconstituer 80% de la machine. Des textes gravés mentionnent des cycles lunaires de Méton et de Saros non encore documentés sur les fragments connus.</p>
+      <h4>Autres découvertes de l'épave</h4>
+      <p>La fouille a également livré un buste en marbre de type "Aphrodite de Cnide", trois amphores de Kos et un fragment de verre alexandrin — précisant la route commerciale de ce navire du Ier siècle av. J.-C., entre Rhodes, l'Asie Mineure et Rome.</p>`,
+      tags:['Antikythera','Mécanisme','Épave','Astronomie antique','Bronze']
+    }
+  ],
+
+  asie: [
+    {
+      id:'as1', region:'chine', featured:true,
+      badge:'Exceptionnel', lieu:'Chine — Shaanxi', date:'Mai 2025', tag:'Armée de terre cuite',
+      title:'Fosse inédite de l\'Armée de Terre Cuite révèle des guerriers peints',
+      excerpt:'La fosse n°5, fermée depuis 1980, livre 600 statues dont 80 présentent encore leurs pigments d\'origine — rouge, bleu, vert éclatants.',
+      content:`<p>L'Institut d'Archéologie du Shaanxi a rouvert et fouillé systématiquement la fosse n°5 du mausolée de Qin Shi Huang, laissée en attente depuis 1980 par manque de techniques de conservation adaptées.</p>
+      <h4>Les guerriers polychromes</h4>
+      <p>Sur 600 statues dégagées, 80 présentent des restes significatifs de polychromie d'origine : tuniques en rouge cinabre, ceintures en bleu azurite, cheveux en noir de carbone, visages en rose à base de plomb. Un système de consolidation par injection de résine micro-porteuse a permis de fixer les pigments avant dégagement.</p>
+      <h4>Nouveaux types de soldats</h4>
+      <p>La fosse révèle des catégories de guerriers non encore documentées : des archers à genoux portant des carquois en laque, des officiers de cavalerie tenant des étendards reconstitués, et — inédit — six musiciens tenant des instruments (cithares, luths). L'armée de Qin était donc accompagnée de musiciens militaires.</p>`,
+      tags:['Qin','Terre Cuite','Chine','Polychromie','Shaanxi','IIIe siècle av. J.-C.']
+    },
+    {
+      id:'as2', region:'chine',
+      badge:'Han', lieu:'Chine — Hunan', date:'Février 2025', tag:'Soieries',
+      title:'Tombe Han avec soieries peintes intactes après 2100 ans',
+      excerpt:'À Changsha, une sépulture Han occidentale livre des soieries représentant des scènes mythologiques d\'une conservation stupéfiante.',
+      content:`<p>Les archéologues de l'Université de Hunan ont mis au jour une chambre funéraire de l'ère Han occidentale (206 av. J.-C. – 9 ap. J.-C.) lors de travaux à Changsha. L'hypogée, scellé par une couche d'argile imperméable, a préservé des textiles en soie d'une qualité exceptionnelle.</p>
+      <h4>Les soieries peintes</h4>
+      <p>Trois pièces peintes avec des pigments minéraux représentent des divinités, des phénix et des scènes de banquet funèbre. Les colorants — bleu indigo, rouge garance, jaune réalgar — ont conservé leur intensité, révélant la maîtrise des teinturiers Han. Les fils de soie, au nombre de 120 par centimètre, surpassent les productions actuelles de luxe.</p>
+      <h4>La défunte</h4>
+      <p>La momification involontaire de la défunte — une dame de rang élevé d'environ 50 ans — rappelle la célèbre Dame de Dai. Les analyses ADN et isotopiques fourniront des données sur l'alimentation et les origines géographiques des élites Han du Hunan.</p>`,
+      tags:['Chine','Soie','Han','Changsha','Textiles anciens']
+    },
+    {
+      id:'as3', region:'japon',
+      badge:'Yamato', lieu:'Japon — Nara', date:'Janvier 2025', tag:'Kofun',
+      title:'Kofun géant ouvert pour la première fois depuis 1 600 ans',
+      excerpt:'L\'Agence impériale japonaise autorise l\'accès à un tumulus du IVe siècle pour analyse — une première dans l\'histoire de l\'archéologie japonaise.',
+      content:`<p>Dans une décision historique, l'Agence de la Maison Impériale japonaise a accordé aux archéologues de l'Agence pour les Affaires Culturelles un accès limité au Hashihaka Kofun (préfecture de Nara), tumulus de 278 mètres daté du milieu du IVe siècle.</p>
+      <h4>Une fouille non invasive</h4>
+      <p>Aucune excavation n'est autorisée : l'équipe a utilisé géo-radar, tomographie à muons et prélèvements de surface pour cartographier l'intérieur. Les résultats révèlent une chambre centrale en pierre de 12 m², un couloir de 40 m et plusieurs niches latérales contenant des silhouettes métalliques identifiées comme des armures, des miroirs en bronze et des épées.</p>
+      <h4>Qui est enterré là ?</h4>
+      <p>La tradition associe ce kofun à Himiko, la chamane-reine décrite dans les chroniques chinoises des Wei (Weizhi, IIIe siècle). L'analyse des pollens et des prélèvements de sol permettra de dater plus précisément la construction et d'éclairer la transition entre la période Yayoi et l'État Yamato.</p>`,
+      tags:['Japon','Kofun','Yamato','Nara','Himiko','IVe siècle']
+    },
+    {
+      id:'as4', region:'japon',
+      badge:'Edo', lieu:'Japon — Tokyo (Edo)', date:'Octobre 2024', tag:'Résidence shogunale',
+      title:'Jardins secrets du palais d\'Edo redécouverts',
+      excerpt:'Des fouilles dans l\'enceinte du Palais Impérial de Tokyo révèlent les jardins privés du shogun Tokugawa Ieyasu, avec bassins, pavillons de thé et collection minérale.',
+      content:`<p>Des travaux de consolidation dans l'enceinte du Palais Impérial de Tokyo ont permis de fouiller une zone jamais explorée scientifiquement, révélant les jardins intérieurs (Honmaru) du château d'Edo construit par Tokugawa Ieyasu au début du XVIIe siècle.</p>
+      <h4>Les bassins et jardins</h4>
+      <p>Trois bassins en pierre de taille, un réseau de canalisation en céramique et les empreintes de plus de 40 arbres ont été dégagés. Des pierres ornementales (suiseki) provenant de tout le Japon — granit de Sado, basalte de Kyushu, calcaire d'Okinawa — témoignent du pouvoir centralisateur du shogunat.</p>
+      <h4>Les objets retrouvés</h4>
+      <p>Céladons de Chine, porcelaines d'Imari et d'Arita, ustensiles de cérémonie du thé en laque de Wajima, et — rarissime — un fragment de carte manuscrite du château daté de 1607 : autant d'objets précisant la vie quotidienne et le réseau d'influence du premier shogun Tokugawa.</p>`,
+      tags:['Japon','Edo','Tokugawa','Shogunat','Jardin japonais','XVIIe siècle']
+    },
+    {
+      id:'as5', region:'inde',
+      badge:'Indus', lieu:'Pakistan — Mohenjo-daro', date:'Août 2024', tag:'Écriture',
+      title:'Déchiffrement partiel de l\'écriture de l\'Indus',
+      excerpt:'Une IA entraînée sur 4 000 sceaux gravés propose une grille de lecture de 62 signes, ouvrant la voie au déchiffrement de la plus grande écriture encore indéchiffrée.',
+      content:`<p>Une équipe de l'IIT Bombay et de l'Université de Cologne a développé un modèle d'intelligence artificielle entraîné sur la totalité du corpus connu de l'écriture de la Civilisation de l'Indus — plus de 4 000 sceaux, tablettes et inscriptions.</p>
+      <h4>Résultats préliminaires</h4>
+      <p>Le modèle identifie 62 signes récurrents organisés en structures syntaxiques régulières, suggérant une langue agglutinante à préfixes et suffixes. Les signes les plus fréquents, associés aux représentations d'animaux (zébu, tigre, rhinocéros), correspondent probablement à des noms propres ou des titres.</p>
+      <h4>Vers un déchiffrement</h4>
+      <p>Les chercheurs restent prudents : sans texte bilingue (l'équivalent de la Pierre de Rosette), la confirmation du déchiffr
